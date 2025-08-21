@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,9 +18,12 @@ app = FastAPI()
 
 @app.on_event("startup")
 async def startup_event():
-  db = SessionLocal()
-  await pokemon_fetcher.fetch_all_pokemons(db)
-  db.close()
+  if os.getenv("FETCH_POKEMON_ON_STARTUP", "0") in ("1", "true", "True"):
+    db = SessionLocal()
+    try:
+      await pokemon_fetcher.fetch_all_pokemons(db)
+    finally:
+      db.close()
 
 app.add_middleware(
     CORSMiddleware,

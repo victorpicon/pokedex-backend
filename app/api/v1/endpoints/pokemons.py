@@ -1,3 +1,4 @@
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -17,8 +18,8 @@ def get_db():
     finally:
         db.close()
 
-@router.get("/")
-async def read_pokemons(skip: int = 0, limit: int = 151, db: Session = Depends(get_db), depends=[Depends(with_semaphore)]):
+@router.get("/", response_model=List[schemas.Pokemon], dependencies=[Depends(with_semaphore)])
+async def read_pokemons(skip: int = 0, limit: int = 151, db: Session = Depends(get_db)):
     pokemons = crud.get_pokemons(db, skip=skip, limit=limit)
     return pokemons
 
